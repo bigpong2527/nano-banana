@@ -1,3 +1,5 @@
+import { editImage } from './api.js'; // Import the API utility function
+
 const carouselContainer = document.getElementById('popular-cases-carousel');
 const allCasesGrid = document.getElementById('all-cases-grid');
 const mainContent = document.querySelector('main.container');
@@ -229,6 +231,22 @@ function renderCaseGrid(cases) {
     });
 }
 
+// Function to create a dummy transparent 1x1 GIF file
+// Used as input for the editImage API since it requires an image,
+// but our V1.0 UI does not support user image uploads for prompts.
+function createDummyImageFile() {
+    const base64Gif = 'R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
+    const byteCharacters = atob(base64Gif);
+    const byteNumbers = new Array(byteCharacters.length);
+    for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+    }
+    const byteArray = new Uint8Array(byteNumbers);
+    const blob = new Blob([byteArray], { type: 'image/gif' });
+    return new File([blob], 'dummy_input.gif', { type: 'image/gif' });
+}
+
+
 /**
  * Initializes logic specific to the generate.html page.
  * Parses caseId from URL and pre-fills the prompt textarea.
@@ -239,29 +257,30 @@ async function initializeGeneratePage() {
     const promptInput = document.getElementById('prompt-input');
     const imageResultArea = document.getElementById('image-result-area');
     const generateButton = document.getElementById('generate-button');
+    const resultActions = document.querySelector('.result-actions'); // New: reference to action buttons
 
-    if (!promptInput) {
-        console.warn('Prompt input not found on generate page.');
+    if (!promptInput || !generateButton || !imageResultArea || !resultActions) {
+        console.warn('Missing elements on generate page.');
         return;
     }
 
     // Function to update generate button text and disabled state based on credits
     const updateGenerateButtonCredits = () => {
-        if (generateButton) {
-            const credits = userCreditManager.getRemainingCredits();
-            generateButton.textContent = `生成 (${credits} left)`;
-            generateButton.disabled = credits <= 0;
-            if (credits <= 0) {
-                // Display a message when button is disabled due to no credits
-                if (imageResultArea && !imageResultArea.querySelector('.error-message')) { // Avoid duplicating message
-                    imageResultArea.innerHTML = `<p class="error-message">您的免费体验额度已用完。感谢您的试用！</p>`;
-                }
-            } else {
-                // Clear the error message if credits become available (e.g., after a reset or in future features)
-                const errorMessage = imageResultArea ? imageResultArea.querySelector('.error-message') : null;
-                if (errorMessage && errorMessage.textContent.includes('体验额度已用完')) {
-                    imageResultArea.innerHTML = `<p>您的生成图片将在这里显示</p>`; // Restore initial placeholder
-                }
+        const credits = userCreditManager.getRemainingCredits();
+        generateButton.textContent = `生成 (${credits} left)`;
+        generateButton.disabled = credits <= 0;
+        if (credits <= 0) {
+            // Display a message when button is disabled due to no credits
+            if (!imageResultArea.querySelector('.error-message.credits-exhausted')) { // Avoid duplicating message
+                imageResultArea.innerHTML = `<p class="error-message credits-exhausted">您的免费体验额度已用完。感谢您的试用！</p>`;
+            }
+            // Hide result actions as no new image can be generated
+            resultActions.style.display = 'none';
+        } else {
+            // Clear the error message if credits become available
+            const errorMessage = imageResultArea.querySelector('.error-message.credits-exhausted');
+            if (errorMessage) {
+                imageResultArea.innerHTML = `<p>您的生成图片将在这里显示</p>`; // Restore initial placeholder
             }
         }
     };
@@ -275,34 +294,59 @@ async function initializeGeneratePage() {
             promptInput.value = selectedCase.prompt;
         } else {
             console.warn(`Case with ID ${caseId} not found.`);
-            if (imageResultArea) {
+            // Only update if no credit exhausted message is already shown
+            if (!imageResultArea.querySelector('.error-message.credits-exhausted')) {
                 imageResultArea.innerHTML = `<p class="error-message">案例ID ${caseId} 不存在，请自行输入提示词。</p>`;
-            } else {
-                 promptInput.value = ''; // Clear prompt if case not found, user can type
-                 promptInput.placeholder = '案例ID不存在，请自行输入提示词。';
             }
+            promptInput.value = ''; // Clear prompt if case not found, user can type
+            promptInput.placeholder = '案例ID不存在，请自行输入提示词。';
         }
     } else {
         // No caseId in URL, leave prompt with its default placeholder
         promptInput.placeholder = "输入您的提示词，例如：'A cute cat astronaut floating in space, realistic, detailed, 8k'";
     }
 
-    // Placeholder for generate button click handler (will be implemented in next tasks)
-    if (generateButton) {
-        generateButton.addEventListener('click', () => {
-            if (userCreditManager.getRemainingCredits() > 0) {
-                console.log('Generating image with prompt:', promptInput.value);
-                // Simulate generation and decrement
-                userCreditManager.decrementCredits();
-                updateGenerateButtonCredits(); // Update button after decrement
-                console.log('Credits left:', userCreditManager.getRemainingCredits());
-                // TODO: Actual API call and image display
+    // Generate button click handler
+    generateButton.addEventListener('click', async () => {
+        const prompt = promptInput.value.trim();
+        if (!prompt) {
+            alert('提示词不能为空！');
+            return;
+        }
+
+        if (userCreditManager.getRemainingCredits() <= 0) {
+            // This case should ideally be covered by button.disabled, but good for a double-check
+            updateGenerateButtonCredits(); // Re-render message if needed
+            return;
+        }
+
+        generateButton.disabled = true;
+        generateButton.textContent = '生成中...';
+        promptInput.disabled = true;
+        resultActions.style.display = 'none'; // Hide result actions during generation
+        imageResultArea.innerHTML = `<div class="loading-spinner"></div><p>图片生成中，请稍候...</p>`; // Show loading
+
+        try {
+            const dummyImage = createDummyImageFile();
+            const response = await editImage(prompt, [dummyImage]);
+            console.log('API Response:', response);
+
+            if (response && response.data && response.data.length > 0 && response.data[0].b64_json) {
+                userCreditManager.decrementCredits(); // Decrement credits on successful API call
+                // TODO: Render image and enable download/regenerate buttons in next task
+                imageResultArea.innerHTML = `<p>图片生成成功！</p><p>（图片显示和下载功能将在下一步实现）</p>`;
+                resultActions.style.display = 'flex'; // Show actions
             } else {
-                console.log('No credits left!');
-                // The updateGenerateButtonCredits() function already handles displaying the message.
+                throw new Error('API响应中未找到图片数据。');
             }
-        });
-    }
+        } catch (error) {
+            console.error('Image generation failed:', error);
+            imageResultArea.innerHTML = `<p class="error-message">生成失败: ${error.message}</p>`;
+        } finally {
+            promptInput.disabled = false;
+            updateGenerateButtonCredits(); // Update button text and state, enabling if credits > 0
+        }
+    });
 }
 
 // Initialize on DOMContentLoaded
