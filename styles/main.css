@@ -70,8 +70,7 @@ main h2 {
 }
 
 .carousel-inner {
-    display: flex; /* Ensure items are inline for transitions */
-    transition: transform 0.5s ease-in-out; /* Basic transition, but we'll manage visibility */
+    /* We manage visibility of items directly, no flex transition needed here */
 }
 
 .carousel-item {
@@ -79,6 +78,7 @@ main h2 {
     width: 100%;
     position: relative;
     cursor: pointer;
+    background-color: #f0f0f0; /* Placeholder background */
 }
 
 .carousel-item.active {
@@ -198,6 +198,7 @@ main h2 {
     height: 200px; /* Fixed height for consistency */
     object-fit: cover;
     display: block;
+    background-color: #f0f0f0; /* Placeholder background */
 }
 
 .case-card .card-content {
@@ -239,6 +240,7 @@ main h2 {
     transform: translateY(100%);
     transition: opacity 0.3s ease, transform 0.3s ease;
     pointer-events: none; /* Allows clicks to pass through to the card */
+    box-sizing: border-box; /* Include padding in element's total width and height */
 }
 
 .case-card:hover .description {
@@ -335,16 +337,18 @@ a:hover {
     .case-grid {
         grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); /* 2 columns */
     }
+    /* For smaller screens, make description always visible and not an overlay */
     .case-card .description {
-        opacity: 1; /* Always show description on small screens */
-        transform: translateY(0);
         position: static;
         background: none;
         color: #333;
         padding: 0 15px 15px;
+        opacity: 1; /* Always show */
+        transform: translateY(0); /* Remove transform */
+        pointer-events: auto;
     }
-    .case-card:hover .description {
-        opacity: 1; /* Override hover effect */
+    .case-card:hover .description { /* Override hover effect for small screens */
+        opacity: 1;
         transform: translateY(0);
     }
 }
@@ -355,5 +359,14 @@ a:hover {
     }
     .carousel-item img {
         height: 200px;
+    }
+    .carousel-caption {
+        padding: 10px;
+    }
+    .carousel-caption h3 {
+        font-size: 1.2em;
+    }
+    .carousel-caption p {
+        font-size: 0.8em;
     }
 }
