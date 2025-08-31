@@ -491,6 +491,18 @@ async function initializeGeneratePage() {
                 imageResultArea.appendChild(imgElement);
 
                 userCreditManager.decrementCredits();
+
+                // GA4 event: generation_success
+                if (typeof gtag === 'function') {
+                    gtag('event', 'generation_success', {
+                        'prompt_length': prompt.length,
+                        'has_case_image': !!currentCaseImageUrl,
+                        'credits_remaining': userCreditManager.getRemainingCredits(),
+                        'event_category': 'Generation',
+                        'event_label': 'Image Generation Successful'
+                    });
+                }
+
                 resultActions.style.display = 'flex';
                 downloadButton.disabled = false;
                 regenerateButton.disabled = false;
@@ -500,6 +512,18 @@ async function initializeGeneratePage() {
         } catch (error) {
             console.error('Image generation failed:', error);
             imageResultArea.innerHTML = `<p class="error-message">生成失败: ${error.message}</p>`;
+
+            // GA4 event: generation_fail
+            if (typeof gtag === 'function') {
+                gtag('event', 'generation_fail', {
+                    'prompt_length': prompt ? prompt.length : 0,
+                    'has_case_image': !!currentCaseImageUrl,
+                    'error_reason': error.message,
+                    'event_category': 'Generation',
+                    'event_label': 'Image Generation Failed'
+                });
+            }
+
         } finally {
             promptInput.disabled = false;
             updateGenerateButtonCredits();
