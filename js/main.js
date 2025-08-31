@@ -145,11 +145,31 @@ function renderCaseGrid(cases) {
     });
 }
 
+// Function to initialize generate page specific logic
+async function initializeGeneratePage() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const caseId = urlParams.get('caseId');
+    const promptInput = document.getElementById('prompt-input');
+
+    if (caseId && promptInput) {
+        const cases = await fetchCases();
+        const selectedCase = cases.find(c => c.id === parseInt(caseId));
+        if (selectedCase) {
+            promptInput.value = selectedCase.prompt;
+        }
+    }
+}
+
 // Initialize on DOMContentLoaded
 document.addEventListener('DOMContentLoaded', async () => {
-    const cases = await fetchCases();
-    if (cases.length > 0) {
-        renderCarousel(cases);
-        renderCaseGrid(cases);
+    // Check if we are on the index page or generate page
+    if (document.body.classList.contains('index-page')) { // Add this class to index.html body
+        const cases = await fetchCases();
+        if (cases.length > 0) {
+            renderCarousel(cases);
+            renderCaseGrid(cases);
+        }
+    } else if (document.body.classList.contains('generate-page')) { // Add this class to generate.html body
+        await initializeGeneratePage();
     }
 });

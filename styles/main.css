@@ -249,6 +249,151 @@ main h2 {
     pointer-events: auto;
 }
 
+
+/* Generate Page Specific Styles */
+.generate-page {
+    display: flex;
+    flex-direction: column; /* Default to column for mobile first */
+    gap: 40px;
+}
+
+.generate-layout {
+    display: flex;
+    flex-direction: column; /* Default to column for mobile first */
+    gap: 30px;
+}
+
+@media (min-width: 768px) { /* Desktop/Tablet two-column layout */
+    .generate-layout {
+        flex-direction: row; /* Two columns for desktop */
+        align-items: flex-start; /* Align tops of columns */
+    }
+
+    .controls-panel, .image-display-panel {
+        flex: 1; /* Distribute space evenly */
+        min-width: 0; /* Allow flex items to shrink */
+    }
+}
+
+.controls-panel {
+    background-color: #fff;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.controls-panel label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: bold;
+    font-size: 1.1em;
+}
+
+.controls-panel textarea {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1em;
+    box-sizing: border-box;
+    min-height: 180px;
+    resize: vertical; /* Allow vertical resizing */
+    margin-bottom: 20px;
+    font-family: inherit; /* Inherit font from body */
+}
+
+.button-group {
+    display: flex;
+    justify-content: flex-end; /* Align buttons to the right */
+}
+
+.primary-button, .secondary-button {
+    padding: 12px 25px;
+    border-radius: 6px;
+    font-size: 1em;
+    cursor: pointer;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    border: none;
+    font-weight: bold;
+    white-space: nowrap; /* Prevent text wrapping */
+}
+
+.primary-button {
+    background-color: #007bff;
+    color: white;
+}
+
+.primary-button:hover:not(:disabled) {
+    background-color: #0056b3;
+}
+
+.primary-button:disabled {
+    background-color: #cccccc;
+    cursor: not-allowed;
+    color: #666666;
+}
+
+.secondary-button {
+    background-color: #f0f0f0;
+    color: #333;
+    border: 1px solid #ccc;
+    margin-left: 10px;
+}
+
+.secondary-button:hover:not(:disabled) {
+    background-color: #e0e0e0;
+    border-color: #999;
+}
+
+.secondary-button:disabled {
+    background-color: #f7f7f7;
+    cursor: not-allowed;
+    color: #999999;
+    border-color: #e0e0e0;
+}
+
+
+.image-display-panel {
+    background-color: #fff;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Center content horizontally */
+    justify-content: center; /* Center content vertically if space allows */
+    min-height: 400px; /* Ensure a minimum height for the panel */
+}
+
+.image-placeholder {
+    width: 100%;
+    height: 300px; /* Fixed height for placeholder */
+    background-color: #e9e9e9;
+    border: 2px dashed #cccccc;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #888;
+    font-size: 1.1em;
+    text-align: center;
+    overflow: hidden; /* Ensure image fits */
+}
+
+.image-result-area img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain; /* Ensure image is fully visible */
+    border-radius: 4px;
+}
+
+.result-actions {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+}
+
+
 /* Footer Styles */
 footer {
     background-color: #333;
@@ -298,10 +443,11 @@ a:hover {
     border-radius: 4px;
     text-align: center;
     margin-top: 20px;
+    margin-bottom: 20px; /* Added for general use */
 }
 
 
-/* Responsive Design */
+/* Responsive Design - index.html */
 @media (max-width: 992px) { /* Tablet */
     .case-grid {
         grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); /* 3 columns */
@@ -350,6 +496,30 @@ a:hover {
     .case-card:hover .description { /* Override hover effect for small screens */
         opacity: 1;
         transform: translateY(0);
+    }
+
+    /* Generate Page Mobile Adjustments */
+    .controls-panel {
+        padding: 15px;
+    }
+    .controls-panel textarea {
+        min-height: 120px;
+        padding: 10px;
+    }
+    .primary-button, .secondary-button {
+        width: 100%;
+        margin-left: 0;
+        margin-top: 10px; /* Add some spacing if buttons stack */
+    }
+    .button-group {
+        flex-direction: column; /* Stack buttons vertically */
+    }
+    .image-display-panel {
+        min-height: 250px;
+        padding: 15px;
+    }
+    .image-placeholder {
+        height: 200px;
     }
 }
 
