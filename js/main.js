@@ -31,6 +31,35 @@ function getDecodedApiKey() {
     }
 }
 
+/**
+ * Displays a temporary toast/snackbar message.
+ * @param {string} message - The message to display.
+ * @param {number} duration - How long the toast should be visible in milliseconds (default: 3000).
+ */
+function showToast(message, duration = 3000) {
+    const toastContainer = document.getElementById('toast-container');
+    if (!toastContainer) {
+        console.warn('Toast container not found. Cannot display toast:', message);
+        return;
+    }
+
+    const toast = document.createElement('div');
+    toast.classList.add('toast');
+    toast.textContent = message;
+
+    toastContainer.appendChild(toast);
+
+    // Force reflow to enable transition
+    void toast.offsetWidth;
+
+    toast.classList.add('show');
+
+    setTimeout(() => {
+        toast.classList.remove('show');
+        toast.addEventListener('transitionend', () => toast.remove());
+    }, duration);
+}
+
 
 /**
  * Fetches case data from cases.json.
@@ -334,20 +363,27 @@ async function initializeGeneratePage() {
         generateButton.textContent = `生成 (${credits} left)`;
         generateButton.disabled = credits <= 0;
         if (credits <= 0) {
-            // Display a message when button is disabled due to no credits
-            if (!imageResultArea.querySelector('.error-message.credits-exhausted')) { // Avoid duplicating message
-                imageResultArea.innerHTML = `<p class="error-message credits-exhausted">您的免费体验额度已用完。感谢您的试用！</p>`;
-            }
+            // Instead of putting a persistent message in imageResultArea, show a toast
+            showToast('您的免费体验额度已用完。感谢您的试用！');
             resultActions.style.display = 'none'; // Hide result actions if no credits
             downloadButton.disabled = true; // Ensure download is disabled if no credits
             regenerateButton.disabled = true; // Ensure regenerate is disabled if no credits
+
+            // Ensure to remove any prior credit exhausted error message from imageResultArea if present
+            const existingCreditExhaustedMsg = imageResultArea.querySelector('.error-message.credits-exhausted');
+            if(existingCreditExhaustedMsg) {
+                existingCreditExhaustedMsg.remove();
+            }
+
         } else {
-            // Clear the error message if credits become available
-            const errorMessage = imageResultArea.querySelector('.error-message.credits-exhausted');
-            if (errorMessage) {
+            // If credits are available, ensure to remove any prior credit exhausted error message from imageResultArea
+            const existingCreditExhaustedMsg = imageResultArea.querySelector('.error-message.credits-exhausted');
+            if (existingCreditExhaustedMsg) {
                 // If there's an active image, don't clear it. Otherwise, restore placeholder.
                 if (!imageResultArea.querySelector('img')) {
                     imageResultArea.innerHTML = `<p>您的生成图片将在这里显示</p>`;
+                } else {
+                    existingCreditExhaustedMsg.remove(); // Just remove the text if image is present
                 }
             }
         }
@@ -364,7 +400,7 @@ async function initializeGeneratePage() {
             currentCaseImageUrl = selectedCase.image_url; // Store the image URL
         } else {
             console.warn(`Case with ID ${caseId} not found.`);
-            if (!imageResultArea.querySelector('.error-message.credits-exhausted')) {
+            if (!imageResultArea.querySelector('.error-message.credits-exhausted')) { // Only show if not already showing credit exhausted message
                 imageResultArea.innerHTML = `<p class="error-message">案例ID ${caseId} 不存在，请自行输入提示词。</p>`;
             }
             promptInput.value = '';
@@ -380,12 +416,12 @@ async function initializeGeneratePage() {
     generateButton.addEventListener('click', async () => {
         const prompt = promptInput.value.trim();
         if (!prompt) {
-            alert('提示词不能为空！');
+            showToast('提示词不能为空！'); // Use toast for prompt validation
             return;
         }
 
         if (userCreditManager.getRemainingCredits() <= 0) {
-            updateGenerateButtonCredits(); // Re-render message if needed
+            updateGenerateButtonCredits(); // Re-render message via toast if needed
             return;
         }
 
@@ -452,14 +488,12 @@ async function initializeGeneratePage() {
             downloadBase64Image(generatedImageBase64, 'nanobanana_generated_image.png');
         } else {
             console.warn('No image available to download.');
-            alert('没有图片可以下载。请先生成一张图片。');
+            showToast('没有图片可以下载。请先生成一张图片。'); // Use toast for download warning
         }
     });
 
     // Regenerate button click handler (simply re-triggers the generate process)
     regenerateButton.addEventListener('click', () => {
-        // This effectively clicks the main generate button,
-        // which handles all checks (credits, prompt, loading states, etc.)
         generateButton.click();
     });
 }
