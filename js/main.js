@@ -10,6 +10,27 @@ let generatedImageBase64 = null; // To store the last generated image for downlo
 const LOCAL_STORAGE_KEY = 'nanobanana_user_data';
 const INITIAL_CREDITS = 10; // As per PRD (example 10 times)
 
+// Client-side API key obfuscation. This is NOT truly secure but makes it
+// less obvious to casual inspection, as per PRD for V1.0 client-only.
+// Storing a base64 encoded version of "YOUR_NANO_BANANA_API_KEY_HERE"
+const OBFUSCATED_API_KEY_ENCODED = 'Wk9VUl9OQU5PX0JBTkFOQV9BUElfS0VZX0hFUkU=';
+
+/**
+ * Decodes the obfuscated API key.
+ * IMPORTANT: This is client-side obfuscation and is NOT a security measure.
+ * A motivated attacker can easily reverse this. For true security, consider a backend proxy.
+ * @returns {string} The decoded API key.
+ */
+function getDecodedApiKey() {
+    try {
+        return atob(OBFUSCATED_API_KEY_ENCODED);
+    } catch (e) {
+        console.error("Failed to decode API key:", e);
+        return ''; // Return empty string if decoding fails
+    }
+}
+
+
 /**
  * Fetches case data from cases.json.
  * @returns {Promise<Array>} A promise that resolves with an array of case objects.
@@ -355,7 +376,11 @@ async function initializeGeneratePage() {
 
         try {
             const dummyImage = createDummyImageFile();
-            const response = await editImage(prompt, [dummyImage]);
+            const apiKey = getDecodedApiKey(); // Get the obfuscated API key
+            if (!apiKey) {
+                throw new Error('API Key is missing or invalid.');
+            }
+            const response = await editImage(prompt, [dummyImage], apiKey); // Pass apiKey to editImage
             console.log('API Response:', response);
 
             if (response && response.data && response.data.length > 0 && response.data[0].b64_json) {

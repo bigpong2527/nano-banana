@@ -2,26 +2,21 @@
  * Utility function to call the nano banana image editing API.
  * As per PRD, this function handles the form data and fetch request.
  *
- * NOTE: For V1.0, the API_KEY is a placeholder and should be handled
- * with appropriate obfuscation or a proxy service in a production environment
- * to avoid direct exposure, as stated in the PRD's non-functional requirements.
+ * NOTE: For V1.0, the API_KEY is passed as an argument after client-side obfuscation.
+ * In a production environment, this key should ideally be handled via a server-side
+ * proxy (e.g., Cloudflare Workers) to ensure true security and avoid direct exposure.
  */
-
-// Placeholder for the API Key.
-// IMPORTANT: In a real production environment, this key should NOT be directly
-// exposed in client-side code. Consider environment variables, server-side proxies
-// (e.g., Cloudflare Workers), or more robust obfuscation.
-const API_KEY = 'YOUR_NANO_BANANA_API_KEY_HERE'; 
 
 /**
  * Calls the "nano banana" model API for image generation/editing.
  * @param {string} prompt - The text prompt describing the desired image modification/generation.
  * @param {File[]} inputImages - An array of File objects. Typically, the first is the image to edit, others are references.
+ * @param {string} apiKey - The API key for authorization.
  * @param {File | null} [maskFile=null] - (Optional) A File object for the mask.
  * @returns {Promise<any>} A promise that resolves with the API's JSON response containing the generated image data.
  * @throws {Error} If the prompt is empty, no input images are provided, or the API request fails.
  */
-export async function editImage(prompt, inputImages, maskFile = null) {
+export async function editImage(prompt, inputImages, apiKey, maskFile = null) {
   if (!prompt || prompt.trim() === '') {
     throw new Error("提示词不能为空。");
   }
@@ -30,6 +25,10 @@ export async function editImage(prompt, inputImages, maskFile = null) {
   // For 'image edits' as per the PRD, inputImages is crucial.
   if (!inputImages || inputImages.length === 0) {
     throw new Error("必须至少提供一张输入图片。");
+  }
+
+  if (!apiKey || apiKey.trim() === '') {
+    throw new Error("API Key缺失。");
   }
 
   const endpoint = 'https://api.tu-zi.com/v1/images/edits';
@@ -55,7 +54,7 @@ export async function editImage(prompt, inputImages, maskFile = null) {
   const response = await fetch(endpoint, {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${API_KEY}`
+      'Authorization': `Bearer ${apiKey}`
       // Note: 'Content-Type' header is automatically set to 'multipart/form-data'
       // when using FormData, so we don't set it manually.
     },
