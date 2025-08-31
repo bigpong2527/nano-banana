@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "name": "赛博朋克城市",
+    "description": "一个由AI生成的充满霓虹灯和未来派建筑的赛博朋克城市景观。",
+    "image_url": "/images/case-01.webp",
+    "prompt": "A sprawling cyberpunk city at night, neon signs reflecting on wet streets, flying vehicles, detailed, hyperrealistic, 8k",
+    "keywords": ["cyberpunk", "city", "sci-fi", "neon"],
+    "is_featured": true
+  },
+  {
+    "id": 2,
+    "name": "魔法森林的狐狸",
+    "description": "一只可爱的狐狸坐在发光的蘑菇旁边，身处一个充满魔法的森林。",
+    "image_url": "/images/case-02.webp",
+    "prompt": "A cute fox in an enchanted forest, glowing mushrooms, mystical atmosphere, fantasy, detailed fur, artstation",
+    "keywords": ["fox", "forest", "fantasy", "cute"],
+    "is_featured": false
+  }
+]
