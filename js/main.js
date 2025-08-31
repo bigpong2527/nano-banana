@@ -252,7 +252,7 @@ function createDummyImageFile() {
  * @param {string} base64Data - The base64 encoded image string (without the data:image/png;base64, prefix).
  * @param {string} filename - The desired filename for the downloaded image.
  */
-function downloadBase64Image(base64Data, filename = 'generated_image.png') {
+function downloadBase64Image(base64Data, filename = 'nanobanana_generated_image.png') {
     const link = document.createElement('a');
     link.href = `data:image/png;base64,${base64Data}`;
     link.download = filename;
@@ -272,12 +272,16 @@ async function initializeGeneratePage() {
     const promptInput = document.getElementById('prompt-input');
     const imageResultArea = document.getElementById('image-result-area');
     const generateButton = document.getElementById('generate-button');
-    const downloadButton = document.getElementById('download-button'); // New
-    const regenerateButton = document.getElementById('regenerate-button'); // New
+    const downloadButton = document.getElementById('download-button');
+    const regenerateButton = document.getElementById('regenerate-button');
     const resultActions = document.querySelector('.result-actions');
 
     if (!promptInput || !generateButton || !imageResultArea || !downloadButton || !regenerateButton || !resultActions) {
-        console.warn('Missing one or more required elements on generate page.');
+        console.warn('Missing one or more required elements on generate page. Page may not function correctly.');
+        // Optionally display a critical error on the page itself.
+        if (mainContent) {
+            mainContent.innerHTML = `<p class="error-message">页面初始化失败，请联系管理员。</p>`;
+        }
         return;
     }
 
@@ -292,11 +296,16 @@ async function initializeGeneratePage() {
                 imageResultArea.innerHTML = `<p class="error-message credits-exhausted">您的免费体验额度已用完。感谢您的试用！</p>`;
             }
             resultActions.style.display = 'none'; // Hide result actions if no credits
+            downloadButton.disabled = true; // Ensure download is disabled if no credits
+            regenerateButton.disabled = true; // Ensure regenerate is disabled if no credits
         } else {
             // Clear the error message if credits become available
             const errorMessage = imageResultArea.querySelector('.error-message.credits-exhausted');
             if (errorMessage) {
-                imageResultArea.innerHTML = `<p>您的生成图片将在这里显示</p>`; // Restore initial placeholder
+                // If there's an active image, don't clear it. Otherwise, restore placeholder.
+                if (!imageResultArea.querySelector('img')) {
+                    imageResultArea.innerHTML = `<p>您的生成图片将在这里显示</p>`;
+                }
             }
         }
     };
@@ -367,6 +376,7 @@ async function initializeGeneratePage() {
             }
         } catch (error) {
             console.error('Image generation failed:', error);
+            // Display the specific error message from the API or fetch operation
             imageResultArea.innerHTML = `<p class="error-message">生成失败: ${error.message}</p>`;
         } finally {
             promptInput.disabled = false;
@@ -380,6 +390,7 @@ async function initializeGeneratePage() {
             downloadBase64Image(generatedImageBase64, 'nanobanana_generated_image.png');
         } else {
             console.warn('No image available to download.');
+            alert('没有图片可以下载。请先生成一张图片。');
         }
     });
 
