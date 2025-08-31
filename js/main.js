@@ -405,7 +405,7 @@ async function initializeGeneratePage() {
                 imgElement.src = `data:image/png;base64,${generatedImageBase64}`;
                 imgElement.alt = 'Generated AI Image';
                 
-                imageResultArea.innerHTML = '';
+                imageResultArea.innerHTML = ''; // Clear loading spinner and previous messages
                 imageResultArea.appendChild(imgElement);
 
                 userCreditManager.decrementCredits();
@@ -436,6 +436,8 @@ async function initializeGeneratePage() {
 
     // Regenerate button click handler (simply re-triggers the generate process)
     regenerateButton.addEventListener('click', () => {
+        // This effectively clicks the main generate button,
+        // which handles all checks (credits, prompt, loading states, etc.)
         generateButton.click();
     });
 }
