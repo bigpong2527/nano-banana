@@ -6,6 +6,7 @@ const mainContent = document.querySelector('main.container');
 
 let allCases = [];
 let generatedImageBase64 = null; // To store the last generated image for download
+let currentCaseImageUrl = null; // To store the image URL of the currently selected case
 
 const LOCAL_STORAGE_KEY = 'nanobanana_user_data';
 const INITIAL_CREDITS = 10; // As per PRD (example 10 times)
@@ -254,8 +255,7 @@ function renderCaseGrid(cases) {
 }
 
 // Function to create a dummy transparent 1x1 GIF file
-// Used as input for the editImage API since it requires an image,
-// but our V1.0 UI does not support user image uploads for prompts.
+// Used as input for the editImage API when no specific image is provided for a case.
 function createDummyImageFile() {
     const base64Gif = 'R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=='; // A transparent 1x1 GIF
     const byteCharacters = atob(base64Gif);
@@ -339,18 +339,19 @@ async function initializeGeneratePage() {
         const selectedCase = cases.find(c => c.id === parseInt(caseId));
         if (selectedCase) {
             promptInput.value = selectedCase.prompt;
+            currentCaseImageUrl = selectedCase.image_url; // Store the image URL
         } else {
             console.warn(`Case with ID ${caseId} not found.`);
-            // Only update if no credit exhausted message is already shown
             if (!imageResultArea.querySelector('.error-message.credits-exhausted')) {
                 imageResultArea.innerHTML = `<p class="error-message">案例ID ${caseId} 不存在，请自行输入提示词。</p>`;
             }
-            promptInput.value = ''; // Clear prompt if case not found, user can type
+            promptInput.value = '';
             promptInput.placeholder = '案例ID不存在，请自行输入提示词。';
+            currentCaseImageUrl = null; // No valid case, so no image URL
         }
     } else {
-        // No caseId in URL, leave prompt with its default placeholder
         promptInput.placeholder = "输入您的提示词，例如：'A cute cat astronaut floating in space, realistic, detailed, 8k'";
+        currentCaseImageUrl = null; // No caseId, so no specific image URL
     }
 
     // Generate button click handler
@@ -369,18 +370,33 @@ async function initializeGeneratePage() {
         generateButton.disabled = true;
         generateButton.textContent = '生成中...';
         promptInput.disabled = true;
-        downloadButton.disabled = true; // Disable download button during generation
-        regenerateButton.disabled = true; // Disable regenerate button during generation
-        resultActions.style.display = 'none'; // Hide result actions during generation
-        imageResultArea.innerHTML = `<div class="loading-spinner"></div><p>图片生成中，请稍候...</p>`; // Show loading
+        downloadButton.disabled = true;
+        regenerateButton.disabled = true;
+        resultActions.style.display = 'none';
+        imageResultArea.innerHTML = `<div class="loading-spinner"></div><p>图片生成中，请稍候...</p>`;
 
         try {
-            const dummyImage = createDummyImageFile();
-            const apiKey = getDecodedApiKey(); // Get the obfuscated API key
+            let inputImages = [];
+            if (currentCaseImageUrl) {
+                // Fetch the actual image from the case's URL
+                const imageResponse = await fetch(currentCaseImageUrl);
+                if (!imageResponse.ok) {
+                    throw new Error(`无法加载案例图片: ${imageResponse.status} - ${imageResponse.statusText}`);
+                }
+                const imageBlob = await imageResponse.blob();
+                const filename = currentCaseImageUrl.substring(currentCaseImageUrl.lastIndexOf('/') + 1);
+                const inputFile = new File([imageBlob], filename, { type: imageBlob.type });
+                inputImages = [inputFile];
+            } else {
+                // If no case image, use a dummy image as the API requires an input image
+                inputImages = [createDummyImageFile()];
+            }
+            
+            const apiKey = getDecodedApiKey();
             if (!apiKey) {
                 throw new Error('API Key is missing or invalid.');
             }
-            const response = await editImage(prompt, [dummyImage], apiKey); // Pass apiKey to editImage
+            const response = await editImage(prompt, inputImages, apiKey);
             console.log('API Response:', response);
 
             if (response && response.data && response.data.length > 0 && response.data[0].b64_json) {
@@ -389,23 +405,22 @@ async function initializeGeneratePage() {
                 imgElement.src = `data:image/png;base64,${generatedImageBase64}`;
                 imgElement.alt = 'Generated AI Image';
                 
-                imageResultArea.innerHTML = ''; // Clear loading spinner and previous messages
+                imageResultArea.innerHTML = '';
                 imageResultArea.appendChild(imgElement);
 
-                userCreditManager.decrementCredits(); // Decrement credits on successful API call
-                resultActions.style.display = 'flex'; // Show download/regenerate buttons
-                downloadButton.disabled = false; // Enable download button
-                regenerateButton.disabled = false; // Enable regenerate button
+                userCreditManager.decrementCredits();
+                resultActions.style.display = 'flex';
+                downloadButton.disabled = false;
+                regenerateButton.disabled = false;
             } else {
                 throw new Error('API响应中未找到图片数据。');
             }
         } catch (error) {
             console.error('Image generation failed:', error);
-            // Display the specific error message from the API or fetch operation
             imageResultArea.innerHTML = `<p class="error-message">生成失败: ${error.message}</p>`;
         } finally {
             promptInput.disabled = false;
-            updateGenerateButtonCredits(); // Update button text and state, enabling if credits > 0
+            updateGenerateButtonCredits();
         }
     });
 
