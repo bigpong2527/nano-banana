@@ -1,9 +1,11 @@
 const carouselContainer = document.getElementById('popular-cases-carousel');
 const allCasesGrid = document.getElementById('all-cases-grid');
-// Determine the correct main content container based on the page
 const mainContent = document.querySelector('main.container');
 
 let allCases = [];
+
+const LOCAL_STORAGE_KEY = 'nanobanana_user_data';
+const INITIAL_CREDITS = 10; // As per PRD (example 10 times)
 
 /**
  * Fetches case data from cases.json.
@@ -26,6 +28,87 @@ async function fetchCases() {
         return [];
     }
 }
+
+/**
+ * Manages anonymous user credits using localStorage.
+ * Initializes credits if not present, and provides methods to get/decrement.
+ */
+const userCreditManager = (() => {
+    let userData = null;
+
+    /**
+     * Loads user data from localStorage or initializes it.
+     */
+    function loadUserData() {
+        const storedData = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (storedData) {
+            try {
+                userData = JSON.parse(storedData);
+                // Ensure credits is a number and has a default if somehow corrupted
+                if (typeof userData.credits !== 'number' || isNaN(userData.credits)) {
+                    userData.credits = INITIAL_CREDITS;
+                }
+            } catch (e) {
+                console.error("Error parsing user data from localStorage, initializing new.", e);
+                initializeUserData();
+            }
+        } else {
+            initializeUserData();
+        }
+    }
+
+    /**
+     * Initializes user data with default credits and current timestamp.
+     */
+    function initializeUserData() {
+        userData = {
+            credits: INITIAL_CREDITS,
+            last_visit: new Date().toISOString()
+        };
+        saveUserData();
+    }
+
+    /**
+     * Saves current user data to localStorage.
+     */
+    function saveUserData() {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(userData));
+    }
+
+    // Initialize on script load
+    loadUserData();
+
+    return {
+        /**
+         * Get the number of remaining credits.
+         * @returns {number} The current credit count.
+         */
+        getRemainingCredits: () => {
+            return userData ? userData.credits : 0;
+        },
+
+        /**
+         * Decrement credits by one and save.
+         * @returns {boolean} True if credits were decremented, false if no credits left.
+         */
+        decrementCredits: () => {
+            if (userData && userData.credits > 0) {
+                userData.credits--;
+                userData.last_visit = new Date().toISOString(); // Update last visit on action
+                saveUserData();
+                return true;
+            }
+            return false;
+        },
+
+        // For debugging/testing:
+        resetCredits: () => {
+            initializeUserData();
+            console.log("Credits reset to", INITIAL_CREDITS);
+        }
+    };
+})();
+
 
 /**
  * Renders the popular cases carousel.
@@ -155,11 +238,29 @@ async function initializeGeneratePage() {
     const caseId = urlParams.get('caseId');
     const promptInput = document.getElementById('prompt-input');
     const imageResultArea = document.getElementById('image-result-area');
+    const generateButton = document.getElementById('generate-button');
 
     if (!promptInput) {
         console.warn('Prompt input not found on generate page.');
         return;
     }
+
+    // Update generate button text with current credits
+    const updateGenerateButtonCredits = () => {
+        if (generateButton) {
+            const credits = userCreditManager.getRemainingCredits();
+            generateButton.textContent = `生成 (${credits} left)`;
+            generateButton.disabled = credits <= 0;
+            if (credits <= 0) {
+                // Optionally show a toast or message when button is disabled due to no credits
+                if (imageResultArea) {
+                    imageResultArea.innerHTML = `<p class="error-message">您的免费体验额度已用完。感谢您的试用！</p>`;
+                }
+            }
+        }
+    };
+
+    updateGenerateButtonCredits();
 
     if (caseId) {
         const cases = await fetchCases(); // Fetch all cases
@@ -168,17 +269,33 @@ async function initializeGeneratePage() {
             promptInput.value = selectedCase.prompt;
         } else {
             console.warn(`Case with ID ${caseId} not found.`);
-            // Display a message directly in the prompt area or a separate error spot
             if (imageResultArea) {
                 imageResultArea.innerHTML = `<p class="error-message">案例ID ${caseId} 不存在，请自行输入提示词。</p>`;
             } else {
-                 // Fallback if imageResultArea not available
-                promptInput.value = '案例ID不存在，请自行输入提示词。';
+                 promptInput.value = ''; // Clear prompt if case not found, user can type
+                 promptInput.placeholder = '案例ID不存在，请自行输入提示词。';
             }
         }
     } else {
         // No caseId in URL, leave prompt with its default placeholder
         promptInput.placeholder = "输入您的提示词，例如：'A cute cat astronaut floating in space, realistic, detailed, 8k'";
+    }
+
+    // Placeholder for generate button click handler (will be implemented in next tasks)
+    if (generateButton) {
+        generateButton.addEventListener('click', () => {
+            if (userCreditManager.getRemainingCredits() > 0) {
+                console.log('Generating image with prompt:', promptInput.value);
+                // Simulate generation and decrement
+                userCreditManager.decrementCredits();
+                updateGenerateButtonCredits();
+                console.log('Credits left:', userCreditManager.getRemainingCredits());
+                // TODO: Actual API call and image display
+            } else {
+                console.log('No credits left!');
+                // A more prominent notification could be shown here
+            }
+        });
     }
 }
 
