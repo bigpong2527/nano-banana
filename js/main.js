@@ -364,7 +364,7 @@ async function initializeGeneratePage() {
                 imgElement.src = `data:image/png;base64,${generatedImageBase64}`;
                 imgElement.alt = 'Generated AI Image';
                 
-                imageResultArea.innerHTML = ''; // Clear loading spinner
+                imageResultArea.innerHTML = ''; // Clear loading spinner and previous messages
                 imageResultArea.appendChild(imgElement);
 
                 userCreditManager.decrementCredits(); // Decrement credits on successful API call
