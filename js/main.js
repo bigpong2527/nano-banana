@@ -245,22 +245,28 @@ async function initializeGeneratePage() {
         return;
     }
 
-    // Update generate button text with current credits
+    // Function to update generate button text and disabled state based on credits
     const updateGenerateButtonCredits = () => {
         if (generateButton) {
             const credits = userCreditManager.getRemainingCredits();
             generateButton.textContent = `生成 (${credits} left)`;
             generateButton.disabled = credits <= 0;
             if (credits <= 0) {
-                // Optionally show a toast or message when button is disabled due to no credits
-                if (imageResultArea) {
+                // Display a message when button is disabled due to no credits
+                if (imageResultArea && !imageResultArea.querySelector('.error-message')) { // Avoid duplicating message
                     imageResultArea.innerHTML = `<p class="error-message">您的免费体验额度已用完。感谢您的试用！</p>`;
+                }
+            } else {
+                // Clear the error message if credits become available (e.g., after a reset or in future features)
+                const errorMessage = imageResultArea ? imageResultArea.querySelector('.error-message') : null;
+                if (errorMessage && errorMessage.textContent.includes('体验额度已用完')) {
+                    imageResultArea.innerHTML = `<p>您的生成图片将在这里显示</p>`; // Restore initial placeholder
                 }
             }
         }
     };
 
-    updateGenerateButtonCredits();
+    updateGenerateButtonCredits(); // Call on page load to set initial state
 
     if (caseId) {
         const cases = await fetchCases(); // Fetch all cases
@@ -288,12 +294,12 @@ async function initializeGeneratePage() {
                 console.log('Generating image with prompt:', promptInput.value);
                 // Simulate generation and decrement
                 userCreditManager.decrementCredits();
-                updateGenerateButtonCredits();
+                updateGenerateButtonCredits(); // Update button after decrement
                 console.log('Credits left:', userCreditManager.getRemainingCredits());
                 // TODO: Actual API call and image display
             } else {
                 console.log('No credits left!');
-                // A more prominent notification could be shown here
+                // The updateGenerateButtonCredits() function already handles displaying the message.
             }
         });
     }
