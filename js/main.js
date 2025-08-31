@@ -182,6 +182,7 @@ function renderCarousel(cases) {
     const prevBtn = carouselContainer.querySelector('.carousel-control.prev');
     const nextBtn = carouselContainer.querySelector('.carousel-control.next');
     let currentSlide = 0;
+    let autoRotateInterval;
 
     const showSlide = (index) => {
         items.forEach(item => item.classList.remove('active'));
@@ -196,11 +197,30 @@ function renderCarousel(cases) {
         currentSlide = newIndex;
     };
 
-    prevBtn.addEventListener('click', () => showSlide(currentSlide - 1));
-    nextBtn.addEventListener('click', () => showSlide(currentSlide + 1));
+    const startAutoRotate = () => {
+        clearInterval(autoRotateInterval); // Clear any existing interval
+        autoRotateInterval = setInterval(() => {
+            showSlide(currentSlide + 1);
+        }, 5000); // Rotate every 5 seconds
+    };
+
+    const resetAutoRotate = () => {
+        clearInterval(autoRotateInterval);
+        startAutoRotate();
+    };
+
+    prevBtn.addEventListener('click', () => {
+        showSlide(currentSlide - 1);
+        resetAutoRotate();
+    });
+    nextBtn.addEventListener('click', () => {
+        showSlide(currentSlide + 1);
+        resetAutoRotate();
+    });
     indicators.forEach(indicator => {
         indicator.addEventListener('click', (e) => {
             showSlide(parseInt(e.target.dataset.slideTo));
+            resetAutoRotate();
         });
     });
 
@@ -213,6 +233,8 @@ function renderCarousel(cases) {
             }
         });
     });
+
+    startAutoRotate(); // Start auto-rotation when carousel is rendered
 }
 
 /**
