@@ -253,11 +253,18 @@ function renderCarousel(cases) {
         });
     });
 
-    // Add click event for carousel items to navigate
+    // Add click event for carousel items to navigate AND track GA4 event
     items.forEach(item => {
         item.addEventListener('click', () => {
             const caseId = item.dataset.id;
             if (caseId) {
+                if (typeof gtag === 'function') {
+                    gtag('event', 'case_card_click', {
+                        'case_id': caseId,
+                        'event_category': 'Engagement',
+                        'event_label': `Carousel Click: Case ${caseId}`
+                    });
+                }
                 window.location.href = `generate.html?caseId=${caseId}`;
             }
         });
@@ -294,11 +301,18 @@ function renderCaseGrid(cases) {
     });
     allCasesGrid.innerHTML = cardsHTML;
 
-    // Add click event for case cards to navigate
+    // Add click event for case cards to navigate AND track GA4 event
     allCasesGrid.querySelectorAll('.case-card').forEach(card => {
         card.addEventListener('click', () => {
             const caseId = card.dataset.id;
             if (caseId) {
+                if (typeof gtag === 'function') {
+                    gtag('event', 'case_card_click', {
+                        'case_id': caseId,
+                        'event_category': 'Engagement',
+                        'event_label': `Grid Click: Case ${caseId}`
+                    });
+                }
                 window.location.href = `generate.html?caseId=${caseId}`;
             }
         });
