@@ -5,6 +5,7 @@ const allCasesGrid = document.getElementById('all-cases-grid');
 const mainContent = document.querySelector('main.container');
 
 let allCases = [];
+let generatedImageBase64 = null; // To store the last generated image for download
 
 const LOCAL_STORAGE_KEY = 'nanobanana_user_data';
 const INITIAL_CREDITS = 10; // As per PRD (example 10 times)
@@ -235,7 +236,7 @@ function renderCaseGrid(cases) {
 // Used as input for the editImage API since it requires an image,
 // but our V1.0 UI does not support user image uploads for prompts.
 function createDummyImageFile() {
-    const base64Gif = 'R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
+    const base64Gif = 'R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=='; // A transparent 1x1 GIF
     const byteCharacters = atob(base64Gif);
     const byteNumbers = new Array(byteCharacters.length);
     for (let i = 0; i < byteCharacters.length; i++) {
@@ -244,6 +245,20 @@ function createDummyImageFile() {
     const byteArray = new Uint8Array(byteNumbers);
     const blob = new Blob([byteArray], { type: 'image/gif' });
     return new File([blob], 'dummy_input.gif', { type: 'image/gif' });
+}
+
+/**
+ * Initiates download of a base64 encoded image.
+ * @param {string} base64Data - The base64 encoded image string (without the data:image/png;base64, prefix).
+ * @param {string} filename - The desired filename for the downloaded image.
+ */
+function downloadBase64Image(base64Data, filename = 'generated_image.png') {
+    const link = document.createElement('a');
+    link.href = `data:image/png;base64,${base64Data}`;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
 }
 
 
@@ -257,10 +272,12 @@ async function initializeGeneratePage() {
     const promptInput = document.getElementById('prompt-input');
     const imageResultArea = document.getElementById('image-result-area');
     const generateButton = document.getElementById('generate-button');
-    const resultActions = document.querySelector('.result-actions'); // New: reference to action buttons
+    const downloadButton = document.getElementById('download-button'); // New
+    const regenerateButton = document.getElementById('regenerate-button'); // New
+    const resultActions = document.querySelector('.result-actions');
 
-    if (!promptInput || !generateButton || !imageResultArea || !resultActions) {
-        console.warn('Missing elements on generate page.');
+    if (!promptInput || !generateButton || !imageResultArea || !downloadButton || !regenerateButton || !resultActions) {
+        console.warn('Missing one or more required elements on generate page.');
         return;
     }
 
@@ -274,8 +291,7 @@ async function initializeGeneratePage() {
             if (!imageResultArea.querySelector('.error-message.credits-exhausted')) { // Avoid duplicating message
                 imageResultArea.innerHTML = `<p class="error-message credits-exhausted">您的免费体验额度已用完。感谢您的试用！</p>`;
             }
-            // Hide result actions as no new image can be generated
-            resultActions.style.display = 'none';
+            resultActions.style.display = 'none'; // Hide result actions if no credits
         } else {
             // Clear the error message if credits become available
             const errorMessage = imageResultArea.querySelector('.error-message.credits-exhausted');
@@ -286,6 +302,7 @@ async function initializeGeneratePage() {
     };
 
     updateGenerateButtonCredits(); // Call on page load to set initial state
+    resultActions.style.display = 'none'; // Ensure result actions are hidden initially
 
     if (caseId) {
         const cases = await fetchCases(); // Fetch all cases
@@ -315,7 +332,6 @@ async function initializeGeneratePage() {
         }
 
         if (userCreditManager.getRemainingCredits() <= 0) {
-            // This case should ideally be covered by button.disabled, but good for a double-check
             updateGenerateButtonCredits(); // Re-render message if needed
             return;
         }
@@ -323,6 +339,8 @@ async function initializeGeneratePage() {
         generateButton.disabled = true;
         generateButton.textContent = '生成中...';
         promptInput.disabled = true;
+        downloadButton.disabled = true; // Disable download button during generation
+        regenerateButton.disabled = true; // Disable regenerate button during generation
         resultActions.style.display = 'none'; // Hide result actions during generation
         imageResultArea.innerHTML = `<div class="loading-spinner"></div><p>图片生成中，请稍候...</p>`; // Show loading
 
@@ -332,10 +350,18 @@ async function initializeGeneratePage() {
             console.log('API Response:', response);
 
             if (response && response.data && response.data.length > 0 && response.data[0].b64_json) {
+                generatedImageBase64 = response.data[0].b64_json;
+                const imgElement = document.createElement('img');
+                imgElement.src = `data:image/png;base64,${generatedImageBase64}`;
+                imgElement.alt = 'Generated AI Image';
+                
+                imageResultArea.innerHTML = ''; // Clear loading spinner
+                imageResultArea.appendChild(imgElement);
+
                 userCreditManager.decrementCredits(); // Decrement credits on successful API call
-                // TODO: Render image and enable download/regenerate buttons in next task
-                imageResultArea.innerHTML = `<p>图片生成成功！</p><p>（图片显示和下载功能将在下一步实现）</p>`;
-                resultActions.style.display = 'flex'; // Show actions
+                resultActions.style.display = 'flex'; // Show download/regenerate buttons
+                downloadButton.disabled = false; // Enable download button
+                regenerateButton.disabled = false; // Enable regenerate button
             } else {
                 throw new Error('API响应中未找到图片数据。');
             }
@@ -346,6 +372,20 @@ async function initializeGeneratePage() {
             promptInput.disabled = false;
             updateGenerateButtonCredits(); // Update button text and state, enabling if credits > 0
         }
+    });
+
+    // Download button click handler
+    downloadButton.addEventListener('click', () => {
+        if (generatedImageBase64) {
+            downloadBase64Image(generatedImageBase64, 'nanobanana_generated_image.png');
+        } else {
+            console.warn('No image available to download.');
+        }
+    });
+
+    // Regenerate button click handler (simply re-triggers the generate process)
+    regenerateButton.addEventListener('click', () => {
+        generateButton.click();
     });
 }
 
