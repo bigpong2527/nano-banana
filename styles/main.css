@@ -56,7 +56,7 @@ main h2 {
     color: #333;
 }
 
-/* Carousel Section */
+/* Carousel Section (index.html specific) */
 .carousel-section {
     margin-bottom: 50px;
 }
@@ -70,15 +70,15 @@ main h2 {
 }
 
 .carousel-inner {
-    /* We manage visibility of items directly, no flex transition needed here */
+    /* We manage visibility of items directly through JS, no flex transition needed here */
 }
 
 .carousel-item {
-    display: none; /* Hide all by default, show active with JS */
+    display: none; /* Hidden by default, JS adds 'active' class */
     width: 100%;
     position: relative;
     cursor: pointer;
-    background-color: #f0f0f0; /* Placeholder background */
+    background-color: #f0f0f0; /* Placeholder background for image loading */
 }
 
 .carousel-item.active {
@@ -167,7 +167,7 @@ main h2 {
 }
 
 
-/* Case Grid Section */
+/* Case Grid Section (index.html specific) */
 .case-grid-section {
     margin-bottom: 50px;
 }
@@ -198,7 +198,7 @@ main h2 {
     height: 200px; /* Fixed height for consistency */
     object-fit: cover;
     display: block;
-    background-color: #f0f0f0; /* Placeholder background */
+    background-color: #f0f0f0; /* Placeholder background for image loading */
 }
 
 .case-card .card-content {
@@ -250,31 +250,20 @@ main h2 {
 }
 
 
-/* Generate Page Specific Styles */
+/* Generate Page Specific Styles (generate.html) */
+/* Main layout for the generation page */
 .generate-page {
-    display: flex;
-    flex-direction: column; /* Default to column for mobile first */
-    gap: 40px;
+    /* Main container already has .container class for max-width and padding */
 }
 
+/* Two-column layout container for controls and image display */
 .generate-layout {
     display: flex;
-    flex-direction: column; /* Default to column for mobile first */
+    flex-direction: column; /* Default to stacked for mobile first */
     gap: 30px;
 }
 
-@media (min-width: 768px) { /* Desktop/Tablet two-column layout */
-    .generate-layout {
-        flex-direction: row; /* Two columns for desktop */
-        align-items: flex-start; /* Align tops of columns */
-    }
-
-    .controls-panel, .image-display-panel {
-        flex: 1; /* Distribute space evenly */
-        min-width: 0; /* Allow flex items to shrink */
-    }
-}
-
+/* Control Panel (left column on desktop) */
 .controls-panel {
     background-color: #fff;
     padding: 25px;
@@ -287,35 +276,50 @@ main h2 {
     margin-bottom: 10px;
     font-weight: bold;
     font-size: 1.1em;
+    color: #333;
 }
 
-.controls-panel textarea {
+.controls-panel textarea#prompt-input {
     width: 100%;
     padding: 15px;
     border: 1px solid #ccc;
     border-radius: 6px;
     font-size: 1em;
-    box-sizing: border-box;
+    line-height: 1.5;
+    box-sizing: border-box; /* Ensures padding doesn't add to the width */
     min-height: 180px;
-    resize: vertical; /* Allow vertical resizing */
+    resize: vertical; /* Allow vertical resizing only */
     margin-bottom: 20px;
-    font-family: inherit; /* Inherit font from body */
+    font-family: inherit; /* Inherit font from body for consistency */
+    color: #333;
+    background-color: #fcfcfc;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+.controls-panel textarea#prompt-input:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 3px rgba(0,123,255,0.25);
+    outline: none;
+}
+
+/* Button Group for Generate/Controls */
 .button-group {
     display: flex;
     justify-content: flex-end; /* Align buttons to the right */
+    gap: 10px; /* Space between buttons if they stack on mobile */
 }
 
+/* Primary and Secondary Button Aesthetics */
 .primary-button, .secondary-button {
     padding: 12px 25px;
     border-radius: 6px;
     font-size: 1em;
     cursor: pointer;
-    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease;
     border: none;
     font-weight: bold;
     white-space: nowrap; /* Prevent text wrapping */
+    text-align: center;
 }
 
 .primary-button {
@@ -331,18 +335,18 @@ main h2 {
     background-color: #cccccc;
     cursor: not-allowed;
     color: #666666;
+    opacity: 0.7;
 }
 
 .secondary-button {
-    background-color: #f0f0f0;
+    background-color: #e9ecef; /* Light grey */
     color: #333;
-    border: 1px solid #ccc;
-    margin-left: 10px;
+    border: 1px solid #ced4da;
 }
 
 .secondary-button:hover:not(:disabled) {
-    background-color: #e0e0e0;
-    border-color: #999;
+    background-color: #dae0e5;
+    border-color: #c4cede;
 }
 
 .secondary-button:disabled {
@@ -350,9 +354,10 @@ main h2 {
     cursor: not-allowed;
     color: #999999;
     border-color: #e0e0e0;
+    opacity: 0.7;
 }
 
-
+/* Image Display Panel (right column on desktop) */
 .image-display-panel {
     background-color: #fff;
     padding: 25px;
@@ -361,11 +366,12 @@ main h2 {
     display: flex;
     flex-direction: column;
     align-items: center; /* Center content horizontally */
-    justify-content: center; /* Center content vertically if space allows */
+    justify-content: center; /* Center content vertically */
     min-height: 400px; /* Ensure a minimum height for the panel */
-    text-align: center; /* For placeholder text */
+    text-align: center; /* For placeholder text and messages */
 }
 
+/* Placeholder for initial image area */
 .image-placeholder {
     width: 100%;
     height: 300px; /* Fixed height for placeholder */
@@ -378,20 +384,25 @@ main h2 {
     color: #888;
     font-size: 1.1em;
     text-align: center;
-    overflow: hidden; /* Ensure image fits */
+    overflow: hidden; /* Ensures image fits if it's placed here */
 }
 
+/* Generated image styling */
 .image-result-area img {
     max-width: 100%;
     max-height: 100%;
-    object-fit: contain; /* Ensure image is fully visible */
+    object-fit: contain; /* Ensures image is fully visible within the container */
     border-radius: 4px;
+    display: block; /* Remove extra space below image */
 }
 
+/* Action buttons below the image (Download, Regenerate) */
 .result-actions {
     margin-top: 20px;
     display: flex;
     gap: 10px;
+    flex-wrap: wrap; /* Allow buttons to wrap on smaller screens */
+    justify-content: center; /* Center buttons horizontally */
 }
 
 
@@ -435,16 +446,16 @@ a:hover {
     text-decoration: underline;
 }
 
-/* Error Message Style */
+/* General Error Message Style */
 .error-message {
-    color: #d32f2f;
-    background-color: #ffebee;
-    border: 1px solid #ef9a9a;
+    color: #d32f2f; /* Red */
+    background-color: #ffebee; /* Light red background */
+    border: 1px solid #ef9a9a; /* Red border */
     padding: 15px;
     border-radius: 4px;
     text-align: center;
-    margin-top: 20px;
-    margin-bottom: 20px; /* Added for general use */
+    margin: 20px auto; /* Center horizontally */
+    max-width: 90%; /* Limit width */
 }
 
 /* Loading Spinner */
@@ -455,7 +466,7 @@ a:hover {
     width: 30px;
     height: 30px;
     animation: spin 1s linear infinite;
-    margin: 20px auto;
+    margin: 20px auto 10px; /* Margin above text */
 }
 
 @keyframes spin {
@@ -473,7 +484,8 @@ a:hover {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    pointer-events: none; /* Allows clicks to pass through */
+    pointer-events: none; /* Allows clicks to pass through to elements behind the container */
+    max-width: 90%; /* Max width for toasts */
 }
 
 .toast {
@@ -484,10 +496,11 @@ a:hover {
     font-size: 0.9em;
     opacity: 0;
     transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
-    transform: translateY(20px);
+    transform: translateY(20px); /* Start slightly below */
     box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-    pointer-events: auto; /* Re-enable pointer events for the toast itself */
+    pointer-events: auto; /* Re-enable pointer events for the toast itself so it can be dismissed if needed (though auto-dismissed here) */
     text-align: center;
+    min-width: 200px;
 }
 
 .toast.show {
@@ -496,8 +509,22 @@ a:hover {
 }
 
 
-/* Responsive Design - index.html */
-@media (max-width: 992px) { /* Tablet */
+/* Responsive Design */
+/* Tablet & Desktop Layouts (min-width 768px) */
+@media (min-width: 768px) {
+    .generate-layout {
+        flex-direction: row; /* Two columns for desktop/tablet */
+        align-items: flex-start; /* Align tops of columns */
+    }
+
+    .controls-panel, .image-display-panel {
+        flex: 1; /* Distribute space evenly */
+        min-width: 0; /* Allow flex items to shrink */
+    }
+}
+
+/* Tablet (max-width 992px) - affecting index.html grid */
+@media (max-width: 992px) {
     .case-grid {
         grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); /* 3 columns */
     }
@@ -506,13 +533,15 @@ a:hover {
     }
 }
 
-@media (max-width: 768px) { /* Mobile */
+/* Mobile (max-width 767px) */
+@media (max-width: 767px) {
     header h1 {
         font-size: 24px;
     }
     main h2 {
         font-size: 1.6em;
     }
+    /* Carousel adjustments for mobile */
     .carousel-item img {
         height: 250px;
     }
@@ -529,10 +558,11 @@ a:hover {
         padding: 10px 8px;
         font-size: 20px;
     }
+    /* Case grid adjustments for mobile */
     .case-grid {
         grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); /* 2 columns */
     }
-    /* For smaller screens, make description always visible and not an overlay */
+    /* For smaller screens, make card description always visible and not an overlay */
     .case-card .description {
         position: static;
         background: none;
@@ -555,19 +585,18 @@ a:hover {
         min-height: 120px;
         padding: 10px;
     }
-    /* Buttons in generate layout button-group */
+    /* Stack buttons vertically in generate button group */
     .button-group {
-        flex-direction: column; /* Stack buttons vertically */
+        flex-direction: column;
     }
     .primary-button, .secondary-button {
-        width: 100%;
-        margin-left: 0;
-        margin-top: 10px; /* Add some spacing if buttons stack */
+        width: 100%; /* Full width buttons */
+        margin-left: 0; /* Remove left margin */
+        margin-top: 10px; /* Add some vertical spacing */
     }
     .primary-button:first-child, .secondary-button:first-child {
-        margin-top: 0; /* No top margin for the first button in stack */
+        margin-top: 0; /* No top margin for the first button in the stack */
     }
-
     .image-display-panel {
         min-height: 250px;
         padding: 15px;
@@ -576,16 +605,19 @@ a:hover {
         height: 200px;
     }
 
+    /* Toast/Snackbar adjustments for mobile */
     #toast-container {
-        width: calc(100% - 40px); /* Adjust for padding on mobile */
+        width: calc(100% - 40px); /* Adjust for 20px padding on each side */
         left: 20px;
-        transform: translateX(0);
+        transform: translateX(0); /* Align to left with padding */
     }
 }
 
-@media (max-width: 480px) { /* Small Mobile */
+/* Small Mobile (max-width 480px) */
+@media (max-width: 480px) {
+    /* Adjust grid to single column for very small mobiles */
     .case-grid {
-        grid-template-columns: 1fr; /* 1 column */
+        grid-template-columns: 1fr;
     }
     .carousel-item img {
         height: 200px;
