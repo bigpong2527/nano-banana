@@ -439,6 +439,16 @@ async function initializeGeneratePage() {
             return;
         }
 
+        // GA4 event: generation_start
+        if (typeof gtag === 'function') {
+            gtag('event', 'generation_start', {
+                'prompt_length': prompt.length,
+                'has_case_image': !!currentCaseImageUrl,
+                'event_category': 'Generation',
+                'event_label': 'Generate Button Click'
+            });
+        }
+
         generateButton.disabled = true;
         generateButton.textContent = '生成中...';
         promptInput.disabled = true;
