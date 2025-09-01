@@ -16,5 +16,77 @@
     "prompt": "A cute fox in an enchanted forest, glowing mushrooms, mystical atmosphere, fantasy, detailed fur, artstation",
     "keywords": ["fox", "forest", "fantasy", "cute"],
     "is_featured": false
+  },
+  {
+    "id": 3,
+    "name": "未来都市",
+    "description": "AI描绘的未来都市，拥有先进的交通系统和摩天大楼。",
+    "image_url": "/images/case-01.webp",
+    "prompt": "A futuristic metropolis with advanced transportation systems and skyscrapers, clean energy, utopian, cinematic lighting, 4k",
+    "keywords": ["futuristic", "city", "utopian", "sci-fi"],
+    "is_featured": true
+  },
+  {
+    "id": 4,
+    "name": "神秘的林地生物",
+    "description": "一个神秘的生物在夜间被发光的植物包围的林地里。",
+    "image_url": "/images/case-02.webp",
+    "prompt": "A mysterious creature in a woodland at night, surrounded by glowing plants, magical, enchanting, high detail",
+    "keywords": ["creature", "woodland", "magical", "fantasy"],
+    "is_featured": false
+  },
+  {
+    "id": 5,
+    "name": "雨中霓虹",
+    "description": "雨夜的城市街道，霓虹灯光在湿滑的地面上反射出绚丽的色彩。",
+    "image_url": "/images/case-01.webp",
+    "prompt": "A city street on a rainy night, neon lights reflecting on the wet ground, vibrant colors, moody, atmospheric",
+    "keywords": ["city", "rain", "neon", "night"],
+    "is_featured": false
+  },
+  {
+    "id": 6,
+    "name": "秋日狐狸",
+    "description": "一只狐狸在秋天的森林里，周围是落叶和温暖的阳光。",
+    "image_url": "/images/case-02.webp",
+    "prompt": "A fox in an autumn forest, surrounded by fallen leaves and warm sunlight, realistic, detailed, wildlife photography",
+    "keywords": ["fox", "autumn", "forest", "wildlife"],
+    "is_featured": true
+  },
+  {
+    "id": 7,
+    "name": "反乌托邦的未来",
+    "description": "一个黑暗、反乌托邦的未来城市，被巨大的全息广告所主宰。",
+    "image_url": "/images/case-01.webp",
+    "prompt": "A dark, dystopian future city dominated by giant holographic advertisements, oppressive atmosphere, blade runner style",
+    "keywords": ["dystopian", "cyberpunk", "future", "dark"],
+    "is_featured": false
+  },
+  {
+    "id": 8,
+    "name": "精灵狐",
+    "description": "一只带有精灵特征的狐狸，拥有发光的符文和聪明的眼睛。",
+    "image_url": "/images/case-02.webp",
+    "prompt": "An elven fox with glowing runes and intelligent eyes, fantasy creature, magical, portrait, high detail",
+    "keywords": ["elf", "fox", "fantasy", "magical"],
+    "is_featured": false
+  },
+  {
+    "id": 9,
+    "name": "空中高速公路",
+    "description": "未来城市中繁忙的空中高速公路，飞行汽车穿梭其间。",
+    "image_url": "/images/case-01.webp",
+    "prompt": "A busy sky highway in a futuristic city, with flying cars zipping by, sense of speed and motion, dynamic",
+    "keywords": ["skyway", "future", "cars", "city"],
+    "is_featured": true
+  },
+  {
+    "id": 10,
+    "name": "森林守护者",
+    "description": "一只狐狸形态的森林守护神，拥有古老而智慧的眼神。",
+    "image_url": "/images/case-02.webp",
+    "prompt": "A forest guardian in the form of a fox, with ancient and wise eyes, spirit, mystical, powerful presence",
+    "keywords": ["guardian", "spirit", "fox", "forest"],
+    "is_featured": true
   }
 ]

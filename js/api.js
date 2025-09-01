@@ -66,7 +66,10 @@ export async function editImage(prompt, inputImages, apiKey, maskFile = null) {
     let errorMessage = `API 请求失败: ${response.status}`;
     try {
         const errorJson = JSON.parse(errorText);
-        if (errorJson.message) {
+        // The error message from the API might be in error.message
+        if (errorJson.error && errorJson.error.message) {
+            errorMessage += ` - ${errorJson.error.message}`;
+        } else if (errorJson.message) {
             errorMessage += ` - ${errorJson.message}`;
         } else {
             errorMessage += ` - ${errorText}`;

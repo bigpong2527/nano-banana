@@ -13,8 +13,8 @@ const INITIAL_CREDITS = 10; // As per PRD (example 10 times)
 
 // Client-side API key obfuscation. This is NOT truly secure but makes it
 // less obvious to casual inspection, as per PRD for V1.0 client-only.
-// Storing a base64 encoded version of "YOUR_NANO_BANANA_API_KEY_HERE"
-const OBFUSCATED_API_KEY_ENCODED = 'Wk9VUl9OQU5PX0JBTkFOQV9BUElfS0VZX0hFUkU=';
+// Storing a base64 encoded version of your API Key.
+const OBFUSCATED_API_KEY_ENCODED = 'c2stWElHU3k0Vm05MHZvTUJTakc1WmZmMUtUZERnVFd1TzNidkFGTTloY28wMU1GV1lK';
 
 /**
  * Decodes the obfuscated API key.
